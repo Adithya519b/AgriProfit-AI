@@ -1,0 +1,38 @@
+﻿# Root
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+
+# Frontend
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+frontend/dist/
+
+# Backend
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Python / ML
+ml-service/.venv/
+ml-service/__pycache__/
+ml-service/**/__pycache__/
+ml-service/.pytest_cache/
+ml-service/.env
+ml-service/.env.*
+!ml-service/.env.example
+*.pyc
+
+# IDE
+.vscode/
+.idea/
