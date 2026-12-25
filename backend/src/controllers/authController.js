@@ -2,6 +2,7 @@
 const env = require('../config/env');
 const User = require('../models/User');
 const { generateResetToken, hashResetToken } = require('../utils/passwordReset');
+const { sendPasswordResetEmail } = require('../services/emailService');
 
 function signToken(user) {
   if (!env.jwtSecret) {
@@ -78,7 +79,7 @@ async function profile(req, res) {
 async function forgotPassword(req, res, next) {
   try {
     const { email } = req.body;
-    const genericMessage = 'If an account exists for this email, a password reset link has been generated.';
+    const genericMessage = 'If an account exists for this email, a password reset link has been sent.';
     const user = await User.findOne({ email }).select('+passwordResetTokenHash +passwordResetExpires');
 
     if (!user) {
@@ -90,12 +91,27 @@ async function forgotPassword(req, res, next) {
     user.passwordResetExpires = expiresAt;
     await user.save();
 
+    const resetUrl = `${env.clientUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}`;
     const response = { success: true, message: genericMessage, expiresInMinutes: 30 };
-    // Local/dev convenience: expose token so flow can be tested without email service.
-    if (env.nodeEnv !== 'production') {
-      response.devResetToken = rawToken;
-      response.devResetUrl = `${env.clientUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}`;
+
+    try {
+      const mailResult = await sendPasswordResetEmail({ to: user.email, resetUrl });
+      response.emailSent = mailResult.sent;
+      if (!mailResult.sent && env.nodeEnv !== 'production') {
+        response.devResetToken = rawToken;
+        response.devResetUrl = resetUrl;
+        response.message = 'If an account exists for this email, a password reset link has been generated (email not configured).';
+      }
+    } catch (error) {
+      console.error('Password reset email failed:', error.message);
+      response.emailSent = false;
+      if (env.nodeEnv !== 'production') {
+        response.devResetToken = rawToken;
+        response.devResetUrl = resetUrl;
+        response.message = 'If an account exists for this email, a password reset link has been generated (email send failed).';
+      }
     }
+
     return res.json(response);
   } catch (err) {
     next(err);

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AlertMessage from '../components/AlertMessage';
 import FormField from '../components/FormField';
@@ -43,16 +43,17 @@ export default function ForgotPasswordPage() {
             </div>
             <AlertMessage type="danger" message={error} onClose={() => setError('')} />
             {result && <AlertMessage type="success" message={result.message} />}
+            {result?.emailSent === true && <div className="alert alert-success py-2 small">Reset link sent to your email. Please check inbox/spam.</div>}
             <form onSubmit={onSubmit} noValidate>
               <FormField label="Email address" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
               <button type="submit" className="btn btn-agri w-100" disabled={submitting}>
-                {submitting ? 'Generating reset link...' : 'Send Reset Link'}
+                {submitting ? 'Sending reset link...' : 'Send Reset Link'}
               </button>
             </form>
 
             {result?.devResetUrl && (
               <div className="mt-3 p-3 rounded border bg-light small">
-                <div className="fw-semibold mb-1">Development reset link (no email service configured):</div>
+                <div className="fw-semibold mb-1">Development reset link (email not configured/sent):</div>
                 <div className="text-break"><Link to={`/reset-password?token=${encodeURIComponent(result.devResetToken)}`}>{result.devResetUrl}</Link></div>
                 <div className="text-muted mt-2">This link is shown only in development mode and expires in {result.expiresInMinutes || 30} minutes.</div>
               </div>
