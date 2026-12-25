@@ -54,8 +54,8 @@ function AppLayout() {
 
       <footer className="footer">
         <div className="container d-flex flex-column flex-md-row justify-content-between gap-2">
-          <div><strong>AgriProfit AI</strong> â€” AI-based crop recommendation & agricultural decision support (Andhra Pradesh focus).</div>
-          <div>Module 2 build â€¢ For academic/demo use</div>
+          <div><strong>AgriProfit AI</strong> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â AI-based crop recommendation & agricultural decision support (Andhra Pradesh focus).</div>
+          <div>Module 2 build ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ For academic/demo use</div>
         </div>
       </footer>
     </div>
