@@ -36,3 +36,6 @@ ml-service/.env.*
 # IDE
 .vscode/
 .idea/
+
+# Uploads
+backend/uploads/

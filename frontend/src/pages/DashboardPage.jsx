@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getBackendHealth, getMlHealth } from '../services/healthService';
 import { listFarms } from '../services/farmService';
@@ -20,7 +20,7 @@ function StatusPill({ state }) {
 const menuItems = [
   { label: 'Overview', note: 'Active', to: '/dashboard' },
   { label: 'My Farms', note: 'Module 3', to: '/farms' },
-  { label: 'Soil Analysis', note: 'Module 4', to: null },
+  { label: 'Soil Analysis', note: 'Module 4', to: '/soil' },
   { label: 'Weather', note: 'Module 5', to: null },
   { label: 'Recommendations', note: 'Module 8-10', to: null },
   { label: 'Market Prices', note: 'Module 7', to: null },
