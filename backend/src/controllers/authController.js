@@ -1,6 +1,7 @@
 ﻿const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
+const { generateResetToken, hashResetToken } = require('../utils/passwordReset');
 
 function signToken(user) {
   if (!env.jwtSecret) {
@@ -74,4 +75,56 @@ async function profile(req, res) {
   });
 }
 
-module.exports = { register, login, profile };
+async function forgotPassword(req, res, next) {
+  try {
+    const { email } = req.body;
+    const genericMessage = 'If an account exists for this email, a password reset link has been generated.';
+    const user = await User.findOne({ email }).select('+passwordResetTokenHash +passwordResetExpires');
+
+    if (!user) {
+      return res.json({ success: true, message: genericMessage });
+    }
+
+    const { rawToken, tokenHash, expiresAt } = generateResetToken();
+    user.passwordResetTokenHash = tokenHash;
+    user.passwordResetExpires = expiresAt;
+    await user.save();
+
+    const response = { success: true, message: genericMessage, expiresInMinutes: 30 };
+    // Local/dev convenience: expose token so flow can be tested without email service.
+    if (env.nodeEnv !== 'production') {
+      response.devResetToken = rawToken;
+      response.devResetUrl = `${env.clientUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}`;
+    }
+    return res.json(response);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { token, password } = req.body;
+    const tokenHash = hashResetToken(token);
+
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpires: { $gt: new Date() },
+    }).select('+passwordResetTokenHash +passwordResetExpires +password');
+
+    if (!user) {
+      return res.status(400).json({ success: false, message: 'Reset link is invalid or has expired. Please request a new one.' });
+    }
+
+    user.password = password;
+    user.passwordResetTokenHash = '';
+    user.passwordResetExpires = null;
+    await user.save();
+
+    return res.json({ success: true, message: 'Password reset successful. You can now log in with your new password.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { register, login, profile, forgotPassword, resetPassword };

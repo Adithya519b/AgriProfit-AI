@@ -34,6 +34,15 @@ const userSchema = new mongoose.Schema(
       enum: ['farmer', 'admin'],
       default: 'farmer',
     },
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+      default: '',
+    },
+    passwordResetExpires: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

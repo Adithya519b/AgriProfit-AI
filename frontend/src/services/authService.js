@@ -14,3 +14,13 @@ export async function getProfile() {
   const res = await api.get('/auth/profile');
   return res.data;
 }
+
+export async function forgotPassword(payload) {
+  const res = await api.post('/auth/forgot-password', payload);
+  return res.data;
+}
+
+export async function resetPassword(payload) {
+  const res = await api.post('/auth/reset-password', payload);
+  return res.data;
+}

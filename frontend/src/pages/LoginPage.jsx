@@ -61,9 +61,10 @@ function LoginPage() {
                 {submitting ? 'Logging in...' : 'Login'}
               </button>
             </form>
-            <p className="text-muted small mt-3 mb-0">
-              New to AgriProfit AI? <Link to="/register">Create an account</Link>
-            </p>
+            <div className="d-flex justify-content-between gap-2 mt-3 flex-wrap">
+              <Link to="/forgot-password" className="small">Forgot password?</Link>
+              <span className="text-muted small">New to AgriProfit AI? <Link to="/register">Create an account</Link></span>
+            </div>
           </div>
         </div>
       </div>
