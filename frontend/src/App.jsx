@@ -7,6 +7,7 @@ import RegisterPage from './pages/RegisterPage';
 import FarmsPage from './pages/FarmsPage';
 import SoilPage from './pages/SoilPage';
 import WeatherPage from './pages/WeatherPage';
+import CropsPage from './pages/CropsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 
@@ -22,6 +23,7 @@ function App() {
           <Route path="/farms" element={<FarmsPage />} />
           <Route path="/soil" element={<SoilPage />} />
           <Route path="/weather" element={<WeatherPage />} />
+          <Route path="/crops" element={<CropsPage />} />
         </Route>
         <Route path="/home" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundPage />} />

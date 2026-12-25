@@ -30,6 +30,8 @@ function AppLayout() {
                   <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/dashboard">Dashboard</NavLink></li>
                   <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/farms">My Farms</NavLink></li>
                   <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/soil">Soil</NavLink></li>
+                  <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/weather">Weather</NavLink></li>
+                  <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/crops">Crops</NavLink></li>
                 </>
               )}
               {!isAuthenticated ? (

@@ -22,6 +22,7 @@ const menuItems = [
   { label: 'My Farms', note: 'Module 3', to: '/farms' },
   { label: 'Soil Analysis', note: 'Module 4', to: '/soil' },
   { label: 'Weather', note: 'Module 5', to: '/weather' },
+  { label: 'Crop Catalog', note: 'Module 6', to: '/crops' },
   { label: 'Recommendations', note: 'Module 8-10', to: null },
   { label: 'Market Prices', note: 'Module 7', to: null },
 ];
