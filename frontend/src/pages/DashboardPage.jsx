@@ -1,5 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getBackendHealth, getMlHealth } from '../services/healthService';
+import { listFarms } from '../services/farmService';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
 import AlertMessage from '../components/AlertMessage';
@@ -16,18 +18,19 @@ function StatusPill({ state }) {
 }
 
 const menuItems = [
-  { label: 'Overview', note: 'Active' },
-  { label: 'My Farms', note: 'Module 3' },
-  { label: 'Soil Analysis', note: 'Module 4' },
-  { label: 'Weather', note: 'Module 5' },
-  { label: 'Recommendations', note: 'Module 8-10' },
-  { label: 'Market Prices', note: 'Module 7' },
+  { label: 'Overview', note: 'Active', to: '/dashboard' },
+  { label: 'My Farms', note: 'Module 3', to: '/farms' },
+  { label: 'Soil Analysis', note: 'Module 4', to: null },
+  { label: 'Weather', note: 'Module 5', to: null },
+  { label: 'Recommendations', note: 'Module 8-10', to: null },
+  { label: 'Market Prices', note: 'Module 7', to: null },
 ];
 
 function DashboardPage() {
   const { user } = useAuth();
   const [backend, setBackend] = useState({ state: 'loading', data: null, error: null });
   const [ml, setMl] = useState({ state: 'loading', data: null, error: null });
+  const [farmCount, setFarmCount] = useState(null);
   const [loadError, setLoadError] = useState('');
 
   async function load() {
@@ -35,7 +38,7 @@ function DashboardPage() {
     setBackend({ state: 'loading', data: null, error: null });
     setMl({ state: 'loading', data: null, error: null });
 
-    const [b, m] = await Promise.allSettled([getBackendHealth(), getMlHealth()]);
+    const [b, m, f] = await Promise.allSettled([getBackendHealth(), getMlHealth(), listFarms()]);
     if (b.status === 'fulfilled') {
       const dbState = b.value?.database?.state;
       const normalized = b.value?.database?.configured ? (dbState === 'connected' ? 'ok' : 'warn') : 'warn';
@@ -51,6 +54,12 @@ function DashboardPage() {
     } else {
       setMl({ state: 'error', data: null, error: m.reason?.message || 'ML service unreachable' });
     }
+
+    if (f.status === 'fulfilled') {
+      setFarmCount(f.value?.count ?? (f.value?.farms?.length || 0));
+    } else {
+      setFarmCount(null);
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -60,7 +69,7 @@ function DashboardPage() {
       <div className="container">
         <PageHeader
           title="Farmer Dashboard"
-          subtitle="Manage your account and track AgriProfit AI services. Farm and recommendation modules will appear here as they are built."
+          subtitle="Manage your farms and track AgriProfit AI services. Soil, weather, and recommendation modules will appear here as they are built."
           action={<button className="btn btn-agri-outline" onClick={load}>Refresh Status</button>}
         />
 
@@ -73,8 +82,12 @@ function DashboardPage() {
               <div className="d-flex flex-column gap-2">
                 {menuItems.map((item) => (
                   <div key={item.label} className={`d-flex justify-content-between align-items-center p-2 rounded ${item.note === 'Active' ? 'bg-light border' : ''}`}>
-                    <span className={item.note === 'Active' ? 'fw-semibold text-success' : 'text-muted'}>{item.label}</span>
-                    <span className={`badge ${item.note === 'Active' ? 'text-bg-success' : 'text-bg-light border'}`}>{item.note}</span>
+                    {item.to ? (
+                      <Link to={item.to} className={item.note === 'Active' ? 'fw-semibold text-success text-decoration-none' : 'text-decoration-none'}>{item.label}</Link>
+                    ) : (
+                      <span className="text-muted">{item.label}</span>
+                    )}
+                    <span className={`badge ${item.note === 'Active' ? 'text-bg-success' : item.to ? 'text-bg-success-subtle border text-success' : 'text-bg-light border'}`}>{item.note}</span>
                   </div>
                 ))}
               </div>
@@ -116,7 +129,7 @@ function DashboardPage() {
               <div className="col-md-6 col-xl-4">
                 <div className="status-card">
                   <div className="d-flex justify-content-between align-items-start mb-2">
-                    <div className="status-label">Database (Atlas)</div>
+                    <div className="status-label">Database (Local)</div>
                     <StatusPill state={backend.data?.database?.configured ? (backend.data.database.state === 'connected' ? 'ok' : 'warn') : 'warn'} />
                   </div>
                   <div className="status-value">{backend.data?.database?.state || 'not checked'}</div>
@@ -131,8 +144,8 @@ function DashboardPage() {
               <div className="col-md-4">
                 <div className="dashboard-card">
                   <div className="metric-label">Registered Farms</div>
-                  <div className="metric">0</div>
-                  <div className="text-muted small">Farm management comes in Module 3.</div>
+                  <div className="metric">{farmCount === null ? '-' : farmCount}</div>
+                  <div className="text-muted small"><Link to="/farms">Manage farms</Link></div>
                 </div>
               </div>
               <div className="col-md-4">
@@ -145,7 +158,7 @@ function DashboardPage() {
               <div className="col-md-4">
                 <div className="dashboard-card">
                   <div className="metric-label">Market Updates</div>
-                  <div className="metric">—</div>
+                  <div className="metric">-</div>
                   <div className="text-muted small">Market intelligence comes in Module 7.</div>
                 </div>
               </div>
@@ -155,7 +168,7 @@ function DashboardPage() {
               <h2>Getting started</h2>
               <div className="row g-2">
                 {[
-                  'Your account is active. Next, you will be able to add farm details (location, area, irrigation).',
+                  'Add your farm plots with location (map/GPS) so soil and weather can be linked to each farm.',
                   'Soil and weather modules will use your farm location to provide context-aware inputs.',
                   'Crop recommendations will combine suitability, cost, market data, and risk with clear explanations.',
                   'No real agricultural predictions are shown yet. Data sources will be labeled in every module.',

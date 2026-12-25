@@ -1,4 +1,4 @@
-﻿import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function AppLayout() {
@@ -26,7 +26,10 @@ function AppLayout() {
             <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
               <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/">Home</NavLink></li>
               {isAuthenticated && (
-                <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/dashboard">Dashboard</NavLink></li>
+                <>
+                  <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/dashboard">Dashboard</NavLink></li>
+                  <li className="nav-item"><NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/farms">My Farms</NavLink></li>
+                </>
               )}
               {!isAuthenticated ? (
                 <>
